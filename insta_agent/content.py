@@ -121,7 +121,7 @@ def generate_post(topic: str, previous_topics: list[str], model: str | None = No
         except BadRequestError as exc:
             # Never retry unrelated 400s (e.g. unsupported model).
             error = getattr(exc, "body", None)
-            code = error.get("code", "") if isinstance(error, dict) else ""
+            code = error.get("code", error.get("error", {}).get("code", "")) if isinstance(error, dict) else ""
             if code != "json_validate_failed":
                 raise
             last_problem = "Groq JSON validation failed"
