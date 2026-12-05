@@ -35,9 +35,9 @@ def pick_topic(history: list[dict]) -> str:
     return TOPICS[len(history) % len(TOPICS)]
 
 
-def save_history(path: Path, history: list[dict], topic: str, media_id: str, job_ids: list[str] | None = None) -> None:
+def save_history(path: Path, history: list[dict], topic: str, media_id: str, job_ids: list[str] | None = None, mode: str = "concepts") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    updated = [*history, {"date": date.today().isoformat(), "topic": topic, "media_id": media_id, "job_ids": job_ids or []}]
+    updated = [*history, {"date": date.today().isoformat(), "topic": topic, "media_id": media_id, "job_ids": job_ids or [], "mode": mode}]
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     temp.replace(path)

@@ -41,8 +41,13 @@ def main() -> int:
         raise RuntimeError("Refusing to publish demo content")
     path = Path("data/history.json")
     history = load_history(path)
-    if any(entry.get("date") == payload["date"] for entry in history):
-        print("Already published today; no duplicate post")
+    mode = payload.get("mode", "concepts")
+    if any(entry.get("date") == payload["date"] and entry.get("mode", "concepts") == mode
+           for entry in history):
+        print("Already published this content mode today; no duplicate post")
+        return 0
+    if any(entry.get("topic") == payload["topic"] for entry in history):
+        print("Already published this topic; no duplicate post")
         return 0
     images = sorted(manifests[0].parent.glob("slide_*.jpg"))
     if len(images) != 5:
@@ -53,7 +58,7 @@ def main() -> int:
     urls = [f"{base}/posts/{payload['slug']}/{file.name}" for file in images]
     wait_for_images(urls, images)
     media_id = InstagramPublisher().publish_carousel(urls, payload["caption"])
-    save_history(path, history, payload["topic"], media_id, payload.get("job_ids", []))
+    save_history(path, history, payload["topic"], media_id, payload.get("job_ids", []), mode)
     print(f"Published Instagram media ID: {media_id}")
     return 0
 
