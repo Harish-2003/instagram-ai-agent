@@ -100,3 +100,8 @@ The Pages homepage becomes a directory of clickable employer application links. 
 If the feed is missing, stale, or contains fewer than three listings, generation stops rather than publishing invented or potentially outdated jobs. GitHub Actions schedules may run late. The generator only uses jobs the job hunter identifies as *new* relative to Telegram history, so some days may not have enough jobs to post.
 
 To return to programming concepts, set `CONTENT_MODE=concepts`. No additional AI API keys are required for jobs mode.
+
+
+### GitHub Pages deployment retries
+
+The Pages deploy job uploads the already generated website only once, using an artifact name unique to each workflow run attempt. Because GitHub occasionally accepts the deployment and then reports a transient failure, the job retries the Pages deploy operation up to **three times**, waiting 20 seconds after the first failure and 40 seconds after the second. A successful attempt skips later retries. If all three fail, the deploy job fails and the downstream Instagram publish job is **not started**. Publishing is **never enabled automatically** by this retry change. For a safe manual verification, select **Content = jobs** and leave **Publish carousel to Instagram** unchecked.
