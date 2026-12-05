@@ -71,8 +71,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   publish:
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish == true && vars.ENABLE_INSTAGRAM_PUBLISH == 'true') || (github.event_name == 'schedule' && vars.ENABLE_DAILY_PUBLISH == 'true') }}
