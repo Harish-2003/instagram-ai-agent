@@ -16,11 +16,34 @@ from insta_agent.hosting import make_pages_bundle
 def main() -> int:
     load_dotenv()
     parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("concepts","jobs"), default=os.getenv("CONTENT_MODE","concepts"))
     parser.add_argument("--demo", action="store_true", help="Render without an API key")
     parser.add_argument("--topic", default=None, help="Override the topic")
     parser.add_argument("--output", default="output")
     parser.add_argument("--history", default="data/history.json")
     args = parser.parse_args()
+    if args.mode == "jobs":
+        from insta_agent.job_posts import load_jobs_feed, render_job_carousel, create_job_directory
+        if args.demo:
+            raise RuntimeError("Job mode cannot use fabricated demonstration listings")
+        now = datetime.now(ZoneInfo("Asia/Kolkata"))
+        feed = load_jobs_feed()
+        slug = f"post-{now:%Y%m%d}-{os.getenv('GITHUB_RUN_ID', now.strftime('%H%M%S'))}"
+        dest = Path(args.output) / slug
+        files = render_job_carousel(feed["jobs"][:3], dest, now)
+        topic = f"India tech jobs {now.date().isoformat()}"
+        caption = ("New India tech opportunities found on employer job boards. "
+                   "Swipe for 3 listings, then use the clickable job directory linked in our bio "
+                   "to view openings and apply. Verify details on each employer's website. "
+                   "#TechJobs #IndiaHiring #SoftwareEngineering #AIJobs #JobUpdates")
+        manifest = {"slug": slug, "is_demo": False, "date": now.date().isoformat(),
+                    "topic": topic, "caption": caption, "mode": "jobs",
+                    "job_ids": [job["id"] for job in feed["jobs"][:3]]}
+        (dest / "post.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        make_pages_bundle(files, Path("site"), slug)
+        create_job_directory(Path("site"), feed["jobs"], now)
+        print(f"Generated {len(files)} job slides and {len(feed['jobs'])} clickable job listings")
+        return 0
     history = load_history(Path(args.history))
     topic = args.topic or pick_topic(history)
     used = {str(e.get("topic", "")).casefold() for e in history}
