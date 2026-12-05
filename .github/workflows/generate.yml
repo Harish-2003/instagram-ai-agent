@@ -53,7 +53,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_INSTAGRAM_PUBLISH == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PUBLISH == 'true' }}
     needs: generate
     runs-on: ubuntu-latest
     permissions:
@@ -75,7 +75,7 @@ jobs:
         id: deployment
 
   publish:
-    if: ${{ vars.ENABLE_INSTAGRAM_PUBLISH == 'true' && (github.event_name != 'workflow_dispatch' || inputs.publish == true) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish == true && vars.ENABLE_INSTAGRAM_PUBLISH == 'true') || (github.event_name == 'schedule' && vars.ENABLE_DAILY_PUBLISH == 'true') }}
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
