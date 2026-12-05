@@ -22,21 +22,32 @@ Run tests with `python -m unittest discover -s tests -v`.
 
 ## Daily GitHub Actions (safe preview by default)
 
-The [Daily Instagram carousel workflow](.github/workflows/generate.yml) is scheduled at approximately **08:00 IST** and can be triggered manually from the Actions tab. It renders five JPEGs and stores them in a downloadable `generated-carousel` artifact for seven days.
+The [Daily Instagram carousel workflow](.github/workflows/generate.yml) is scheduled at approximately **08:00 IST** and can be triggered manually from the Actions tab. It renders five JPEGs and stores them in a downloadable `generated-carousel` artifact for seven days. Scheduled runs do not publish until `ENABLE_DAILY_PUBLISH=true`.
 
 Add `GROQ_API_KEY` to GitHub **Settings → Secrets and variables → Actions → New repository secret**. Without that secret, the workflow produces the fixed Redis demo rather than live AI content. The schedule can be delayed; GitHub does not guarantee on-the-minute execution.
 
 **Nothing is published to Instagram by default.**
 
-## Enable fully automated publishing
+## Safely test GitHub Pages first
 
-1. Configure an eligible Instagram **Professional** account and a Meta Developer application for Instagram API with Instagram Login and content publishing permissions (for example, `instagram_business_basic` and `instagram_business_content_publish`). Obtain the Instagram user ID and user access token. Meta approval requirements and token lifecycle depend on your account/app.
-2. Add repository secrets **`INSTAGRAM_ACCESS_TOKEN`**, **`INSTAGRAM_USER_ID`**, and **`GROQ_API_KEY`**.
-3. Under **Settings → Pages → Build and deployment**, select **GitHub Actions** as the Source.
-4. Under **Settings → Secrets and variables → Actions → Variables**, create **`ENABLE_INSTAGRAM_PUBLISH`** with the exact value **`true`**. This is the final opt-in switch.
-5. Manually run the workflow once. The three jobs should execute in order: **generate → deploy → publish**. Check logs and the actual Instagram post.
+1. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the Source.
+2. Open the **Daily Instagram carousel** workflow in **Actions** and click **Run workflow** using the `main` branch.
+3. Leave the **publish** checkbox **unchecked**. This runs tests, generates a Groq carousel and deploys the images to GitHub Pages, but does **not** post anything to Instagram.
+4. Inspect the preview under `https://harish-2003.github.io/instagram-ai-agent/posts/<run-slug>/slide_01.jpg`, using the actual slug listed in the workflow artifact. The job also provides a 7-day downloadable `generated-carousel` artifact.
 
-The workflow publishes its generated images temporarily via GitHub Pages, verifies that the public HTTPS URLs return exactly the expected JPEG bytes, then uses the official Instagram API to publish. After success it commits `data/history.json` to rotate future topics and avoid publishing more than once per day.
+## Enable a single Instagram test post
+
+1. Confirm your Meta **Unified Login** professional account permits `instagram_content_publish` and has the correct system-user token for the Facebook Graph API.
+2. Add GitHub secrets `GROQ_API_KEY`, `INSTAGRAM_ACCESS_TOKEN`, and `INSTAGRAM_USER_ID`.
+3. Under **Settings → Secrets and variables → Actions → Variables**, set `ENABLE_INSTAGRAM_PUBLISH` to `true`.
+4. Manually run **Daily Instagram carousel**, this time **checking** the **publish** checkbox. Inspect the result on the Instagram account.
+5. `ENABLE_INSTAGRAM_PUBLISH` only authorizes manual test posts; it does not enable unattended daily publishing.
+
+## Enable unattended daily posts
+
+Only after the single-post test succeeds, add the repository variable `ENABLE_DAILY_PUBLISH=true`. The 08:00 IST scheduled workflow will then generate, deploy, and publish each day. Remove or set this variable to `false` to stop automatic posting. If you wish to block manual test posts too, set `ENABLE_INSTAGRAM_PUBLISH=false`.
+
+The workflow publishes its generated images temporarily via GitHub Pages, verifies that their public HTTPS URLs return the exact JPEG bytes, then uses the official Instagram API. After success, it commits `data/history.json` to rotate topics and prevent routine same-day duplicates.
 
 ## Limitations and safety
 
