@@ -20,7 +20,15 @@ def render_carousel(post: Post, output_dir: Path, template_dir: Path | None = No
         browser = pw.chromium.launch(headless=True, executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE"))
         page = browser.new_page(viewport={"width": SIZE[0], "height": SIZE[1]}, device_scale_factor=1)
         for i, slide in enumerate(post.slides, 1):
-            html = template.render(slide=slide, index=i, total=len(post.slides), topic=post.topic)
+            # Scale long headings/bodies conservatively to preserve the composition.
+            heading_size = (110 if i == 1 else 100 if i == 5 else 86)
+            if len(slide.heading) > 34:
+                heading_size = min(heading_size, 70)
+            if len(slide.heading) > 52:
+                heading_size = min(heading_size, 58)
+            body_size = 39 if len(slide.body) <= 145 else 32 if len(slide.body) <= 200 else 28
+            html = template.render(slide=slide, index=i, total=len(post.slides),
+                                   topic=post.topic, title_size=heading_size, body_size=body_size)
             page.set_content(html, wait_until="load")
             page.evaluate("document.fonts.ready")
             overflow = page.evaluate("""() => [...document.querySelectorAll('.measure')].some(

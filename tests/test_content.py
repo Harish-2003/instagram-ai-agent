@@ -31,3 +31,8 @@ class TestContent(unittest.TestCase):
             file.write_bytes(b"jpeg")
             urls = make_pages_bundle([file], Path(temp) / "site", "post-123")
             self.assertEqual(urls[0], "https://example.com/site/posts/post-123/slide.jpg")
+
+    def test_visual_labels(self):
+        post = demo_post()
+        self.assertEqual(post.slides[1].visual, ("IN MEMORY", "FAST READS"))
+        self.assertEqual(len(post.slides[2].visual), 3)
