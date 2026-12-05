@@ -10,7 +10,7 @@ class InstagramPublisher:
     def __init__(self, token: str | None = None, user_id: str | None = None, base_url: str | None = None):
         self.token = token or os.getenv("INSTAGRAM_ACCESS_TOKEN")
         self.user_id = user_id or os.getenv("INSTAGRAM_USER_ID")
-        self.base_url = (base_url or os.getenv("INSTAGRAM_GRAPH_BASE", "https://graph.instagram.com")).rstrip("/")
+        self.base_url = (base_url or os.getenv("INSTAGRAM_GRAPH_BASE", "https://graph.facebook.com/v25.0")).rstrip("/")
         if not self.token or not self.user_id:
             raise RuntimeError("Instagram access token and user ID required")
         if not self.base_url.startswith("https://"):
