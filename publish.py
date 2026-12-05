@@ -10,24 +10,55 @@ from insta_agent.history import load_history, save_history
 from insta_agent.instagram import InstagramPublisher
 
 
-def wait_for_images(urls: list[str], files: list[Path], timeout: int = 180) -> None:
+def wait_for_images(urls: list[str], files: list[Path], timeout: int = 600) -> None:
+    """Fail closed until every public Pages image equals its local JPEG byte-for-byte.
+
+    A successful Pages deployment can precede CDN propagation. Each poll requests
+    the exact generated URL with a cache-busting query string, while the returned
+    image URL for Instagram remains canonical (no query string).
+    """
+    if len(urls) != len(files) or not urls:
+        raise ValueError("Image URL/file count mismatch")
+    expected = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
     deadline = time.monotonic() + timeout
+    attempts = 0
+    last_errors: list[str] = []
     with requests.Session() as session:
-        while time.monotonic() < deadline:
-            ready = True
-            for url, file in zip(urls, files, strict=True):
+        while True:
+            attempts += 1
+            errors = []
+            for index, (url, digest) in enumerate(zip(urls, expected, strict=True), 1):
                 try:
-                    response = session.get(url, timeout=10, headers={"Cache-Control": "no-cache"})
-                    if response.status_code != 200 or hashlib.sha256(response.content).digest() != hashlib.sha256(file.read_bytes()).digest():
-                        ready = False
-                        break
-                except requests.RequestException:
-                    ready = False
-                    break
-            if ready:
+                    separator = "&" if "?" in url else "?"
+                    checked_url = f"{url}{separator}readiness_check={attempts}"
+                    response = session.get(
+                        checked_url,
+                        timeout=15,
+                        headers={"Cache-Control": "no-cache, no-store"},
+                    )
+                    received = hashlib.sha256(response.content).hexdigest()
+                    if response.status_code != 200:
+                        errors.append(f"slide {index}: HTTP {response.status_code} "
+                                      f"(content-type={response.headers.get('Content-Type', '?')})")
+                    elif received != digest:
+                        errors.append(f"slide {index}: SHA256 mismatch "
+                                      f"(expected={digest[:12]}, received={received[:12]}, "
+                                      f"bytes={len(response.content)})")
+                except requests.RequestException as exc:
+                    errors.append(f"slide {index}: {type(exc).__name__}: {exc}")
+            if not errors:
+                print(f"Verified {len(urls)} public GitHub Pages JPEGs by SHA256 "
+                      f"after {attempts} checks", flush=True)
                 return
-            time.sleep(10)
-    raise TimeoutError("GitHub Pages images not ready or do not match generated files")
+            last_errors = errors
+            print(f"Pages readiness check {attempts}: {'; '.join(errors)}", flush=True)
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(min(15, max(0, deadline - time.monotonic())))
+    raise TimeoutError(
+        f"GitHub Pages images still unavailable or stale after {attempts} checks: "
+        + "; ".join(last_errors)
+    )
 
 
 def main() -> int:
