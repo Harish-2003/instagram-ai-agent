@@ -1,0 +1,47 @@
+"""Generate a five-slide carousel, preparing images for preview and optional deployment."""
+from __future__ import annotations
+import argparse
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import json
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from insta_agent.content import demo_post, generate_post
+from insta_agent.history import load_history, pick_topic
+from insta_agent.renderer import render_carousel
+from insta_agent.hosting import make_pages_bundle
+
+
+def main() -> int:
+    load_dotenv()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--demo", action="store_true", help="Render without an API key")
+    parser.add_argument("--topic", default=None, help="Override the topic")
+    parser.add_argument("--output", default="output")
+    parser.add_argument("--history", default="data/history.json")
+    args = parser.parse_args()
+    history = load_history(Path(args.history))
+    topic = args.topic or pick_topic(history)
+    used = {str(e.get("topic", "")).casefold() for e in history}
+    if not args.demo and topic.casefold() in used:
+        raise RuntimeError("Topic was already published")
+    post = demo_post() if args.demo else generate_post(topic, [e.get("topic", "") for e in history])
+    if not args.demo and post.topic.casefold() in used:
+        raise RuntimeError("AI returned a previously published topic")
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    stamp = now.strftime("%Y%m%d")
+    run_id = os.getenv("GITHUB_RUN_ID", now.strftime("%H%M%S"))
+    slug = f"post-{stamp}-{run_id}"
+    dest = Path(args.output) / slug
+    files = render_carousel(post, dest)
+    manifest = {"slug": slug, "is_demo": args.demo, "date": now.date().isoformat(),
+                "topic": post.topic, "caption": post.caption, "slides": [vars(s) for s in post.slides]}
+    (dest / "post.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    make_pages_bundle(files, Path("site"), slug)
+    print(f"Generated {len(files)} slides at {dest}; no Instagram post published by generator")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

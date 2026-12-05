@@ -1,0 +1,105 @@
+name: Daily Instagram carousel
+
+on:
+  schedule:
+    - cron: '30 2 * * *' # 08:00 IST; GitHub may delay scheduled jobs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instagram-daily-publish
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Generate carousel
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: openai/gpt-oss-20b
+          GITHUB_PAGES_BASE_URL: https://harish-2003.github.io/instagram-ai-agent
+        run: |
+          if [ -n "$GROQ_API_KEY" ]; then
+            python main.py
+          else
+            python main.py --demo
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-carousel
+          path: |
+            output/
+            site/
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    if: ${{ vars.ENABLE_INSTAGRAM_PUBLISH == 'true' }}
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated-carousel
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  publish:
+    if: ${{ vars.ENABLE_INSTAGRAM_PUBLISH == 'true' }}
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated-carousel
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Publish verified carousel
+        env:
+          ENABLE_INSTAGRAM_PUBLISH: 'true'
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          GITHUB_PAGES_BASE_URL: https://harish-2003.github.io/instagram-ai-agent
+        run: python publish.py
+      - name: Record publication
+        run: |
+          if [ -f data/history.json ] && [ -n "$(git status --porcelain -- data/history.json)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data/history.json
+            git commit -m 'chore: record published carousel [skip ci]'
+            git push
+          fi

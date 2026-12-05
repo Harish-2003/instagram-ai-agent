@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1080px;height:1350px;overflow:hidden}
+body{background:#0b1020;color:#f8fafc;font-family:Arial,Helvetica,sans-serif}
+.canvas{position:relative;width:1080px;height:1350px;overflow:hidden;padding:90px;display:flex;flex-direction:column}
+.canvas:before{content:"";position:absolute;top:-235px;right:-280px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,#1d4ed8 0%,#0b1020 69%);opacity:.65}
+.canvas:after{content:"";position:absolute;bottom:-290px;left:-320px;width:780px;height:780px;border-radius:50%;border:95px solid rgba(45,212,191,.09)}
+.top{z-index:1;display:flex;justify-content:space-between;align-items:center;color:#5eead4;font-size:27px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+.day{border:2px solid rgba(94,234,212,.6);border-radius:100px;padding:15px 26px}
+.main{z-index:1;display:flex;flex:1;flex-direction:column;justify-content:center}
+.kicker{max-height:110px;overflow:hidden;text-transform:uppercase;color:#5eead4;font-weight:700;letter-spacing:4px;font-size:28px;line-height:1.4;margin-bottom:43px}
+.heading{max-height:420px;overflow:hidden;font-weight:800;font-size:83px;letter-spacing:-4px;line-height:1.13;overflow-wrap:break-word;margin-bottom:50px}
+.body{max-height:450px;overflow:hidden;color:#d2dbee;font-size:40px;line-height:1.45;overflow-wrap:break-word}
+.footer{z-index:1;display:flex;justify-content:space-between;align-items:center;padding-top:44px;border-top:2px solid rgba(255,255,255,.15);color:#9caac6;font-size:26px;letter-spacing:2px}
+.index{color:#5eead4}
+</style></head><body><main class="canvas">
+<div class="top"><span>THE DEV TOOLKIT</span><span class="day">{{ '%02d'|format(index) }} / {{ '%02d'|format(total) }}</span></div>
+<section class="main"><div class="kicker measure">{{ slide.kicker or topic }}</div><div class="heading measure">{{ slide.heading }}</div><div class="body measure">{{ slide.body }}</div></section>
+<div class="footer"><span>LEARN · BUILD · SHARE</span><span class="index">{{ 'SWIPE →' if index < total else 'SAVE THIS POST ✓' }}</span></div>
+</main></body></html>
