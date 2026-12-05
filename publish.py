@@ -53,7 +53,7 @@ def main() -> int:
     urls = [f"{base}/posts/{payload['slug']}/{file.name}" for file in images]
     wait_for_images(urls, images)
     media_id = InstagramPublisher().publish_carousel(urls, payload["caption"])
-    save_history(path, history, payload["topic"], media_id)
+    save_history(path, history, payload["topic"], media_id, payload.get("job_ids", []))
     print(f"Published Instagram media ID: {media_id}")
     return 0
 
