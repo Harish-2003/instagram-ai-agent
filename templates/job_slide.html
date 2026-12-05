@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+body{font-family:Arial,Helvetica,sans-serif}
+.slide{width:1080px;height:1350px;overflow:hidden;position:relative;padding:78px;display:flex;flex-direction:column}
+.top,.foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:29px;font-weight:900;letter-spacing:2.5px}.pill{border:2px solid currentColor;border-radius:60px;padding:14px 22px;font-size:24px;font-weight:800}
+.foot{margin-top:auto;border-top:2px solid currentColor;padding-top:32px;font-size:23px;font-weight:900;letter-spacing:1px}
+.tag{font-size:28px;font-weight:900;letter-spacing:2px}.title{font-size:110px;font-weight:900;line-height:1.04;letter-spacing:-4px;max-height:560px;overflow:hidden;overflow-wrap:break-word}
+.desc{font-size:41px;line-height:1.35;max-height:260px;overflow:hidden}
+.cover{background:#141c21;color:#f8fff7}.cover:before{content:"";position:absolute;width:680px;height:680px;border-radius:50%;background:#bcff64;right:-375px;top:210px}
+.cover .section{position:relative;z-index:1;margin:auto 0}.cover .tag,.cover .foot{color:#baff63}.cover .title{max-width:845px;margin:35px 0}.cover .desc{max-width:800px;color:#e7f4e6}
+.role{background:#f5f0e6;color:#142731}.role .section{margin-top:95px;position:relative;z-index:1}
+.role .tag{color:#176e55}.role .company{font-weight:900;font-size:48px;margin:24px 0 38px;text-transform:capitalize;max-height:80px;overflow:hidden}
+.role .title{font-size:78px;max-height:350px;margin:0 0 55px}
+.row{padding:24px 0;border-top:3px solid #1e323c}.key{font-size:23px;font-weight:900;letter-spacing:2px;opacity:.7}.value{font-size:39px;font-weight:800;max-height:132px;line-height:1.32;overflow:hidden;overflow-wrap:break-word;margin-top:10px}
+.row.skills .value{font-size:30px}.note{font-size:26px;margin-top:28px;color:#4c5d67}
+.role3{background:#e0e8ff;color:#1b2d59}.role3 .tag{color:#254ac7}
+.role4{background:#f2b49f;color:#261e22}.role4 .tag{color:#812e48}
+.end{background:#c9f47b;color:#16251c}.end .section{margin:auto 0}.end .title{margin:42px 0}.end .desc{max-width:850px}
+.sticker{background:#16261e;color:#c9f47b;padding:26px 35px;border-radius:24px;font-weight:900;font-size:32px;display:inline-block;margin-top:55px}
+</style></head><body>
+<main class="slide {{ 'cover' if index == 1 else 'end' if index == 5 else 'role role' ~ index }}">
+<div class="top"><span class="brand">CAREER / COMPASS</span><span class="pill">{{ '%02d'|format(index) }} / 05</span></div>
+{% if index == 1 %}
+<div class="section"><div class="tag measure">INDIA TECH HIRING · {{ date }}</div>
+<h1 class="title measure">Your next role starts here.</h1>
+<p class="desc measure">Three opportunities from real employer job boards. Swipe to explore. Apply using the link in our bio.</p></div>
+{% elif index == 5 %}
+<div class="section"><div class="tag measure">TAKE YOUR NEXT STEP</div>
+<h1 class="title measure">Found your next move?</h1>
+<p class="desc measure">Open our profile link for clickable application URLs and more tech vacancies. Verify each job on the employer's site.</p>
+<div class="sticker measure">APPLY VIA LINK IN BIO ↗</div></div>
+{% else %}
+<div class="section"><div class="tag measure">OPEN OPPORTUNITY · {{ '%02d'|format(index-1) }}</div>
+<div class="company measure">{{ job.company }}</div>
+<h1 class="title measure" style="font-size:{{ 55 if job.title|length > 60 else 63 if job.title|length > 44 else 76 }}px">{{ job.title }}</h1>
+<div class="row"><div class="key">LOCATION</div><div class="value measure" style="font-size:{{ 31 if job.location|length > 65 else 38 }}px">{{ job.location }}</div></div>
+<div class="row"><div class="key">EXPERIENCE MENTIONED</div><div class="value measure">{{ job.experience }}</div></div>
+{% if job.skills %}<div class="row skills"><div class="key">SKILLS MENTIONED</div><div class="value measure">{{ job.skills|join(' · ') }}</div></div>{% endif %}
+<div class="note measure">Confirm eligibility on the employer's job page.</div></div>
+{% endif %}
+<div class="foot"><span>REAL JOBS. REAL LINKS.</span><span>{{ 'SWIPE →' if index < 5 else '@CARRERCOMPASS' }}</span></div>
+</main></body></html>
