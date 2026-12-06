@@ -43,11 +43,11 @@ class PublicationDedupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     publication_skip_reason({**manifest, "job_ids": bad}, [])
 
-    def test_concept_mode_keeps_once_per_day_protection(self):
+    def test_concept_mode_allows_different_topics_same_day(self):
         manifest = {"mode": "concepts", "date": "2026-12-06", "topic": "Fresh concept"}
         history = [{"mode": "concepts", "date": "2026-12-06",
                     "topic": "Earlier concept", "media_id": "987"}]
-        self.assertIn("today", publication_skip_reason(manifest, history))
+        self.assertIsNone(publication_skip_reason(manifest, history))
 
     def test_concept_mode_prevents_repeating_topic(self):
         manifest = {"mode": "concepts", "date": "2026-12-06", "topic": "Caching"}
