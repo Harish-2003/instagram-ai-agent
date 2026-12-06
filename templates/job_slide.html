@@ -19,17 +19,12 @@ body{font-family:Arial,Helvetica,sans-serif}
 .end{background:#c9f47b;color:#16251c}.end .section{margin:auto 0}.end .title{margin:42px 0}.end .desc{max-width:850px}
 .sticker{background:#16261e;color:#c9f47b;padding:26px 35px;border-radius:24px;font-weight:900;font-size:32px;display:inline-block;margin-top:55px}
 </style></head><body>
-<main class="slide {{ 'cover' if index == 1 else 'end' if index == 5 else 'role role' ~ index }}">
-<div class="top"><span class="brand">CAREER / COMPASS</span><span class="pill">{{ '%02d'|format(index) }} / 05</span></div>
+<main class="slide {{ 'cover' if index == 1 else 'role role' ~ ((index-2) % 3 + 2) }}">
+<div class="top"><span class="brand">CAREER / COMPASS</span><span class="pill">{{ '%02d'|format(index) }} / {{ '%02d'|format(total) }}</span></div>
 {% if index == 1 %}
 <div class="section"><div class="tag measure">INDIA TECH HIRING · {{ date }}</div>
-<h1 class="title measure">Your next role starts here.</h1>
-<p class="desc measure">Three opportunities from real employer job boards. Swipe to explore. Apply using the link in our bio.</p></div>
-{% elif index == 5 %}
-<div class="section"><div class="tag measure">TAKE YOUR NEXT STEP</div>
-<h1 class="title measure">Found your next move?</h1>
-<p class="desc measure">Open our profile link for clickable application URLs and more tech vacancies. Verify each job on the employer's site.</p>
-<div class="sticker measure">APPLY VIA LINK IN BIO ↗</div></div>
+<h1 class="title measure" style="font-size:98px">Today’s Job Openings</h1>
+<p class="desc measure">9 tech opportunities from real employer job listings. Swipe through the roles and find application links in our bio.</p></div>
 {% else %}
 <div class="section"><div class="tag measure">OPEN OPPORTUNITY · {{ '%02d'|format(index-1) }}</div>
 <div class="company measure">{{ job.company }}</div>
@@ -39,5 +34,5 @@ body{font-family:Arial,Helvetica,sans-serif}
 {% if job.skills %}<div class="row skills"><div class="key">SKILLS MENTIONED</div><div class="value measure">{{ job.skills|join(' · ') }}</div></div>{% endif %}
 <div class="note measure">Confirm eligibility on the employer's job page.</div></div>
 {% endif %}
-<div class="foot"><span>REAL JOBS. REAL LINKS.</span><span>{{ 'SWIPE →' if index < 5 else '@CARRERCOMPASS' }}</span></div>
+<div class="foot"><span>REAL JOBS. REAL LINKS.</span><span>{{ 'SWIPE →' if index < total else 'LINK IN BIO ↗' }}</span></div>
 </main></body></html>
