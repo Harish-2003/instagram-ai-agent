@@ -107,7 +107,7 @@ To return to programming concepts, set `CONTENT_MODE=concepts`. No additional AI
 
 Job-mode publishing is **not limited to one post per calendar day**. Every run checks the nine job IDs in its carousel against **all previously published Instagram job IDs** in `data/history.json`. If all nine are new, another jobs carousel can publish even when a previous jobs carousel was published earlier that day. If **any** job ID was previously published, the entire carousel is skipped rather than showing duplicate vacancies. The job generator itself filters out previously posted IDs before selecting nine openings.
 
-The schedule remains **08:00 IST once daily**, but manual **Content = jobs, Publish = checked** workflow runs can publish additional nonduplicate carousels. Scheduled publishing still requires `ENABLE_DAILY_PUBLISH=true`, and manual posting still requires `ENABLE_INSTAGRAM_PUBLISH=true`. Concept-mode posts retain their original daily/topic duplicate protection. If there are fewer than nine currently unposted jobs in the source feed, the generator does not invent or reuse vacancies.
+The automatic schedule remains **08:00 IST once daily**, but manual **Content = jobs, Publish = checked** workflow runs can publish additional nonduplicate carousels. Scheduled publishing still requires `ENABLE_DAILY_PUBLISH=true`, and manual posting still requires `ENABLE_INSTAGRAM_PUBLISH=true`. Concept-mode posts may also publish multiple times per day, provided the topic has never been published before. If there are fewer than nine currently unposted jobs in the source feed, the generator does not invent or reuse vacancies.
 
 ### GitHub Pages deployment retries
 
