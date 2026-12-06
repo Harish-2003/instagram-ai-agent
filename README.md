@@ -82,10 +82,11 @@ The Instagram agent now supports two modes: `concepts` (existing Groq education 
 
 The Job Hunter runs at approximately **07:00 IST**, checks configured public ATS boards and exports up to 30 *newly discovered* listings to `data/instagram_jobs.json`. Each record includes the actual company, title, location, mentioned experience, skill keywords and application URL. Job posts do **not** use Groq to invent employment details.
 
-The Instagram workflow runs at approximately **08:00 IST** and, in jobs mode, pulls that public JSON feed, validates freshness (36-hour maximum), requires at least three verified listings, and renders:
-1. A hiring roundup cover.
-2. Three actual job cards.
-3. A call to action directing viewers to the profile website.
+The Instagram workflow runs at approximately **08:00 IST** and, in jobs mode, pulls that public JSON feed, validates freshness (36-hour maximum), requires at least nine verified, not-previously-posted listings, and renders **10 slides**:
+1. A **Today's Job Openings** cover with the current India date.
+2. **Nine actual job cards** (slides 2–10), showing the employer, role, location, experience and known skills.
+
+The cover and the final job slide point viewers to the clickable job directory in the profile website. Educational `concepts` posts retain their existing **five-slide** layout.
 
 The Pages homepage becomes a directory of clickable employer application links. **Put `https://harish-2003.github.io/instagram-ai-agent/` in the Instagram profile website field** so the "link in bio" call-to-action is accurate.
 
@@ -97,7 +98,7 @@ The Pages homepage becomes a directory of clickable employer application links. 
 4. Once happy, run again with **Content = jobs** and **Publish = checked** to make one real Instagram post.
 5. For future scheduled runs, set the repository variable **`CONTENT_MODE=jobs`**. Leave **`ENABLE_DAILY_PUBLISH`** unset until the one-time test succeeds. With `ENABLE_DAILY_PUBLISH=true`, the workflow publishes at approximately 08:00 IST.
 
-If the feed is missing, stale, or contains fewer than three listings, generation stops rather than publishing invented or potentially outdated jobs. GitHub Actions schedules may run late. The generator only uses jobs the job hunter identifies as *new* relative to Telegram history, so some days may not have enough jobs to post.
+If the feed is missing, stale, or there are fewer than nine unposted validated listings, generation stops rather than publishing invented or potentially outdated jobs. GitHub Actions schedules may run late. The generator consumes the current active-jobs feed and excludes jobs already posted by this Instagram agent; previously notified Telegram jobs can still appear in the feed. Some days may not have nine fresh listings, so job-mode generation safely skips publishing rather than repeating roles.
 
 To return to programming concepts, set `CONTENT_MODE=concepts`. No additional AI API keys are required for jobs mode.
 
