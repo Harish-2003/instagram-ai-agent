@@ -9,14 +9,26 @@ def example_jobs():
         {"id": f"job{i}", "title": "Backend Engineer", "company": "DemoCompany",
          "location": "Hyderabad, India", "experience": "2-4 years (mentioned)",
          "url": f"https://example.org/job/{i}", "skills": ["Python","SQL"]}
-        for i in range(3)
+        for i in range(9)
     ]
 
 class JobFeedTests(unittest.TestCase):
     def test_valid_feed(self):
         feed = {"source": "AI-Job-Hunter", "generated_at": datetime.now(timezone.utc).isoformat(),
                 "jobs": example_jobs()}
-        self.assertEqual(len(validate_feed(feed)), 3)
+        self.assertEqual(len(validate_feed(feed)), 9)
+
+    def test_eight_jobs_cannot_create_ten_slide_post(self):
+        feed = {"source": "AI-Job-Hunter",
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "jobs": example_jobs()[:8]}
+        with self.assertRaisesRegex(RuntimeError, "Fewer than 9"):
+            validate_feed(feed)
+
+    def test_job_renderer_rejects_less_than_nine_jobs(self):
+        with TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "Exactly 9"):
+                render_job_carousel(example_jobs()[:8], Path(temp), datetime.now(timezone.utc))
 
     def test_stale_feed_is_rejected(self):
         feed = {"source": "AI-Job-Hunter",
@@ -44,7 +56,7 @@ class JobFeedTests(unittest.TestCase):
         from PIL import Image
         with TemporaryDirectory() as temp:
             files = render_job_carousel(example_jobs(), Path(temp), datetime.now(timezone.utc))
-            self.assertEqual(len(files), 5)
+            self.assertEqual(len(files), 10)
             for file in files:
                 with Image.open(file) as img:
                     self.assertEqual(img.size, (1080,1350))
