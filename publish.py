@@ -81,10 +81,10 @@ def publication_skip_reason(payload: dict, history: list[dict]) -> str | None:
         if repeated:
             return f"Skipping: {len(repeated)} job ID(s) already published on Instagram"
         return None
-    if any(entry.get("date") == payload["date"]
-           and entry.get("mode", "concepts") == mode for entry in history):
-        return "Already published this content mode today; no duplicate post"
-    if any(entry.get("topic") == payload["topic"] for entry in history):
+    # Educational carousels may also publish more than once per day,
+    # but never reuse an already published topic.
+    if any(str(entry.get("topic", "")).casefold() == str(payload["topic"]).casefold()
+           for entry in history):
         return "Already published this topic; no duplicate post"
     return None
 
