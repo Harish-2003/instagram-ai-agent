@@ -42,8 +42,8 @@ def validate_feed(payload: dict, now: datetime | None = None) -> list[dict]:
             "skills": [str(s)[:35] for s in item.get("skills", [])[:4]]
                       if isinstance(item.get("skills", []), list) else [],
         })
-    if len(selected) < 3:
-        raise RuntimeError("Fewer than 3 verified opportunities; not publishing stale or invented jobs")
+    if len(selected) < 9:
+        raise RuntimeError("Fewer than 9 verified opportunities; not publishing stale or invented jobs")
     return selected
 
 def load_jobs_feed() -> dict:
@@ -60,15 +60,19 @@ def render_job_carousel(jobs: list[dict], destination: Path, now: datetime) -> l
     env = Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parents[1] / "templates")),
                       autoescape=select_autoescape(["html"]))
     template = env.get_template("job_slide.html")
+    if len(jobs) != 9:
+        raise ValueError("Exactly 9 verified jobs required for a 10-slide carousel")
     destination.mkdir(parents=True, exist_ok=True)
     output = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         try:
             page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
-            for number in range(1, 6):
-                job = jobs[number - 2] if 2 <= number <= 4 else None
-                page.set_content(template.render(index=number, job=job, date=now.strftime("%d %b %Y")), wait_until="load")
+            for number in range(1, 11):
+                job = jobs[number - 2] if number >= 2 else None
+                page.set_content(template.render(index=number, total=10, job=job,
+                                                 date=now.strftime("%d %b %Y"),
+                                                 jobs_count=len(jobs)), wait_until="load")
                 page.evaluate("document.fonts.ready")
                 overflow = page.evaluate("""() => [...document.querySelectorAll('.measure')].some(
                     e => e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 3
