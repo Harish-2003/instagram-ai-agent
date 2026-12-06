@@ -103,6 +103,12 @@ If the feed is missing, stale, or there are fewer than nine unposted validated l
 To return to programming concepts, set `CONTENT_MODE=concepts`. No additional AI API keys are required for jobs mode.
 
 
+### Multiple job carousels on the same day
+
+Job-mode publishing is **not limited to one post per calendar day**. Every run checks the nine job IDs in its carousel against **all previously published Instagram job IDs** in `data/history.json`. If all nine are new, another jobs carousel can publish even when a previous jobs carousel was published earlier that day. If **any** job ID was previously published, the entire carousel is skipped rather than showing duplicate vacancies. The job generator itself filters out previously posted IDs before selecting nine openings.
+
+The schedule remains **08:00 IST once daily**, but manual **Content = jobs, Publish = checked** workflow runs can publish additional nonduplicate carousels. Scheduled publishing still requires `ENABLE_DAILY_PUBLISH=true`, and manual posting still requires `ENABLE_INSTAGRAM_PUBLISH=true`. Concept-mode posts retain their original daily/topic duplicate protection. If there are fewer than nine currently unposted jobs in the source feed, the generator does not invent or reuse vacancies.
+
 ### GitHub Pages deployment retries
 
 The Pages deploy job uploads the already generated website only once, using an artifact name unique to each workflow run attempt. Because GitHub occasionally accepts the deployment and then reports a transient failure, the job retries the Pages deploy operation up to **three times**, waiting 20 seconds after the first failure and 40 seconds after the second. A successful attempt skips later retries. If all three fail, the deploy job fails and the downstream Instagram publish job is **not started**. Publishing is **never enabled automatically** by this retry change. For a safe manual verification, select **Content = jobs** and leave **Publish carousel to Instagram** unchecked.
