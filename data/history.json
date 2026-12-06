@@ -25,5 +25,12 @@
       "233db83863fcf4ed"
     ],
     "mode": "jobs"
+  },
+  {
+    "date": "2026-12-06",
+    "topic": "Docker Images vs Containers",
+    "media_id": "17917530009284360",
+    "job_ids": [],
+    "mode": "concepts"
   }
 ]
