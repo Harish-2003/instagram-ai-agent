@@ -81,8 +81,9 @@ def main() -> int:
         print("Already published this topic; no duplicate post")
         return 0
     images = sorted(manifests[0].parent.glob("slide_*.jpg"))
-    if len(images) != 5:
-        raise RuntimeError("Expected five JPEG images")
+    expected_images = 10 if mode == "jobs" else 5
+    if len(images) != expected_images:
+        raise RuntimeError(f"Expected {expected_images} JPEG images for {mode} mode")
     base = os.getenv("GITHUB_PAGES_BASE_URL", "").rstrip("/")
     if not base.startswith("https://"):
         raise RuntimeError("Missing public GitHub Pages URL")
