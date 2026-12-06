@@ -61,6 +61,34 @@ def wait_for_images(urls: list[str], files: list[Path], timeout: int = 600) -> N
     )
 
 
+
+def publication_skip_reason(payload: dict, history: list[dict]) -> str | None:
+    """For job carousels, deduplicate jobs instead of limiting posts per day."""
+    mode = payload.get("mode", "concepts")
+    if mode == "jobs":
+        ids = payload.get("job_ids")
+        if not isinstance(ids, list) or len(ids) != 9 or any(
+            not isinstance(job_id, str) or not job_id.strip() for job_id in ids
+        ) or len(set(ids)) != 9:
+            raise ValueError("Job carousel must contain nine unique, nonempty job IDs")
+        already_posted = {
+            job_id
+            for entry in history
+            if entry.get("mode") == "jobs"
+            for job_id in entry.get("job_ids", [])
+        }
+        repeated = set(ids) & already_posted
+        if repeated:
+            return f"Skipping: {len(repeated)} job ID(s) already published on Instagram"
+        return None
+    if any(entry.get("date") == payload["date"]
+           and entry.get("mode", "concepts") == mode for entry in history):
+        return "Already published this content mode today; no duplicate post"
+    if any(entry.get("topic") == payload["topic"] for entry in history):
+        return "Already published this topic; no duplicate post"
+    return None
+
+
 def main() -> int:
     if os.getenv("ENABLE_INSTAGRAM_PUBLISH", "false").lower() != "true":
         raise RuntimeError("Publishing disabled")
@@ -73,12 +101,9 @@ def main() -> int:
     path = Path("data/history.json")
     history = load_history(path)
     mode = payload.get("mode", "concepts")
-    if any(entry.get("date") == payload["date"] and entry.get("mode", "concepts") == mode
-           for entry in history):
-        print("Already published this content mode today; no duplicate post")
-        return 0
-    if any(entry.get("topic") == payload["topic"] for entry in history):
-        print("Already published this topic; no duplicate post")
+    reason = publication_skip_reason(payload, history)
+    if reason:
+        print(reason)
         return 0
     images = sorted(manifests[0].parent.glob("slide_*.jpg"))
     expected_images = 10 if mode == "jobs" else 5
