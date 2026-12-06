@@ -1,4 +1,4 @@
-"""Generate a five-slide carousel, preparing images for preview and optional deployment."""
+"""Generate concept or ten-slide jobs carousels for preview and publishing."""
 from __future__ import annotations
 import argparse
 from datetime import datetime
@@ -31,19 +31,19 @@ def main() -> int:
         past = load_history(Path(args.history))
         posted_ids = {job_id for entry in past for job_id in entry.get("job_ids", [])}
         fresh_jobs = [job for job in feed["jobs"] if job["id"] not in posted_ids]
-        if len(fresh_jobs) < 3:
-            raise RuntimeError("Fewer than 3 unposted active jobs; skip rather than repeat older roles")
+        if len(fresh_jobs) < 9:
+            raise RuntimeError("Fewer than 9 unposted active jobs; skip rather than repeat older roles")
         slug = f"post-{now:%Y%m%d}-{os.getenv('GITHUB_RUN_ID', now.strftime('%H%M%S'))}"
         dest = Path(args.output) / slug
-        files = render_job_carousel(fresh_jobs[:3], dest, now)
+        files = render_job_carousel(fresh_jobs[:9], dest, now)
         topic = f"India tech jobs {now.date().isoformat()}"
         caption = ("New India tech opportunities found on employer job boards. "
-                   "Swipe for 3 listings, then use the clickable job directory linked in our bio "
+                   "Swipe for 9 job openings, then use the clickable job directory linked in our bio "
                    "to view openings and apply. Verify details on each employer's website. "
                    "#TechJobs #IndiaHiring #SoftwareEngineering #AIJobs #JobUpdates")
         manifest = {"slug": slug, "is_demo": False, "date": now.date().isoformat(),
                     "topic": topic, "caption": caption, "mode": "jobs",
-                    "job_ids": [job["id"] for job in fresh_jobs[:3]]}
+                    "job_ids": [job["id"] for job in fresh_jobs[:9]]}
         (dest / "post.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         make_pages_bundle(files, Path("site"), slug)
         create_job_directory(Path("site"), feed["jobs"], now)
