@@ -1,38 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
-body{font-family:Arial,Helvetica,sans-serif}
-.slide{width:1080px;height:1350px;overflow:hidden;position:relative;padding:78px;display:flex;flex-direction:column}
-.top,.foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:29px;font-weight:900;letter-spacing:2.5px}.pill{border:2px solid currentColor;border-radius:60px;padding:14px 22px;font-size:24px;font-weight:800}
-.foot{margin-top:auto;border-top:2px solid currentColor;padding-top:32px;font-size:23px;font-weight:900;letter-spacing:1px}
-.tag{font-size:28px;font-weight:900;letter-spacing:2px}.title{font-size:110px;font-weight:900;line-height:1.04;letter-spacing:-4px;max-height:560px;overflow:hidden;overflow-wrap:break-word}
-.desc{font-size:41px;line-height:1.35;max-height:260px;overflow:hidden}
-.cover{background:#141c21;color:#f8fff7}.cover:before{content:"";position:absolute;width:680px;height:680px;border-radius:50%;background:#bcff64;right:-375px;top:210px}
-.cover .section{position:relative;z-index:1;margin:auto 0}.cover .tag,.cover .foot{color:#baff63}.cover .title{max-width:845px;margin:35px 0}.cover .desc{max-width:800px;color:#e7f4e6}
-.role{background:#f5f0e6;color:#142731}.role .section{margin-top:95px;position:relative;z-index:1}
-.role .tag{color:#176e55}.role .company{font-weight:900;font-size:48px;margin:24px 0 38px;text-transform:capitalize;max-height:80px;overflow:hidden}
-.role .title{font-size:78px;max-height:350px;margin:0 0 55px}
-.row{padding:24px 0;border-top:3px solid #1e323c}.key{font-size:23px;font-weight:900;letter-spacing:2px;opacity:.7}.value{font-size:39px;font-weight:800;max-height:132px;line-height:1.32;overflow:hidden;overflow-wrap:break-word;margin-top:10px}
-.row.skills .value{font-size:30px}.note{font-size:26px;margin-top:28px;color:#4c5d67}
-.role3{background:#e0e8ff;color:#1b2d59}.role3 .tag{color:#254ac7}
-.role4{background:#f2b49f;color:#261e22}.role4 .tag{color:#812e48}
-.end{background:#c9f47b;color:#16251c}.end .section{margin:auto 0}.end .title{margin:42px 0}.end .desc{max-width:850px}
-.sticker{background:#16261e;color:#c9f47b;padding:26px 35px;border-radius:24px;font-weight:900;font-size:32px;display:inline-block;margin-top:55px}
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px;overflow:hidden}body{font-family:Arial,Helvetica,sans-serif;color:#f7f9ff}
+.slide{width:1080px;height:1350px;padding:70px;display:flex;flex-direction:column;background:linear-gradient(135deg,#080b17,#182449);position:relative;overflow:hidden}
+.slide:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:120px 120px;pointer-events:none}
+.top,.foot,.section{position:relative;z-index:1}.top,.foot{display:flex;align-items:center;justify-content:space-between}.identity{display:flex;align-items:center;gap:22px}.logo{width:78px;height:78px;border-radius:24px;background:#a7bfff;display:grid;place-items:center}.brand{font-size:33px;font-weight:900}.subbrand{font-size:20px;letter-spacing:3px;color:#a4afca;margin-top:5px}.page{font-size:28px;color:#a4afca}
+.section{margin-top:98px}.meta{display:flex;align-items:center;justify-content:space-between;gap:20px}.tag{font-size:24px;font-weight:800;letter-spacing:2px;color:#d6e5ff;border:1px solid #52678d;background:#24334c;border-radius:40px;padding:16px 23px;display:inline-block}.dot{color:#8bffc2;margin-right:12px}.date{font-size:27px;color:#a4afca}
+.title{font-size:143px;line-height:1.03;letter-spacing:-7px;margin:56px 0 30px;font-weight:900}.desc{font-size:40px;color:#aab9d7;margin:0;line-height:1.35}.panel{border:2px solid #7185b066;background:#ffffff0e;border-radius:45px;padding:35px 44px;margin-top:58px;display:flex;align-items:center;gap:45px}.count{font-size:218px;font-weight:900;letter-spacing:-12px;line-height:1.05;color:#a7bfff}.panel-label{font-size:30px;font-weight:900;letter-spacing:2px;color:#a7bfff}.panel p{font-size:32px;line-height:1.5;margin:15px 0 0;color:#e0e7fa}
+.foot{margin-top:auto;border-top:2px solid #53617f;padding-top:30px;gap:20px}.foot strong{font-size:25px;letter-spacing:1px;color:#c0cce5}.foot small{display:block;font-size:25px;color:#a4afca;margin-top:9px}.cta{background:#a7bfff;color:#111a30;border-radius:50px;padding:22px 30px;font-size:28px;font-weight:900;white-space:nowrap}
+.role .section{margin-top:65px}.company{font-size:43px;font-weight:800;color:#a7bfff;margin:25px 0 18px;overflow-wrap:anywhere;line-height:1.12}.role .title{letter-spacing:-2px;margin:0 0 28px;line-height:1.08;overflow-wrap:anywhere}.details{display:flex;flex-direction:column;gap:14px}.detail{border:1px solid #7185b066;background:#ffffff0e;border-radius:24px;padding:18px 25px}.key{font-size:21px;letter-spacing:2px;font-weight:800;color:#a7bfff}.value{font-size:34px;line-height:1.18;font-weight:700;margin-top:8px;overflow-wrap:anywhere}.skills .value{font-size:28px}.note{font-size:24px;color:#a4afca;margin:20px 0 0}
 </style></head><body>
-<main class="slide {{ 'cover' if index == 1 else 'role role' ~ ((index-2) % 3 + 2) }}">
-<div class="top"><span class="brand">CAREER / COMPASS</span><span class="pill">{{ '%02d'|format(index) }} / {{ '%02d'|format(total) }}</span></div>
+<main class="slide {{ 'cover' if index == 1 else 'role' }}">
+<header class="top"><div class="identity"><div class="logo"><svg width="45" height="45" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35 L20 4 L35 35 L20 26 Z" fill="#111a30"/></svg></div><div><div class="brand">careercompass.</div><div class="subbrand">YOUR NEXT MOVE</div></div></div><span class="page">{{ '%02d'|format(index) }} / {{ '%02d'|format(total) }}</span></header>
 {% if index == 1 %}
-<div class="section"><div class="tag measure">INDIA TECH HIRING · {{ date }}</div>
-<h1 class="title measure" style="font-size:98px">Today’s Job Openings</h1>
-<p class="desc measure">9 tech opportunities from real employer job listings. Swipe through the roles and find application links in our bio.</p></div>
+<section class="section"><div class="meta"><span class="tag"><span class="dot">●</span>DAILY JOB DROP</span><span class="date">{{ date|upper }}</span></div><h1 class="title measure">Your next<br>career move.</h1><p class="desc measure">Today's tech job openings in India.</p><div class="panel"><div class="count">{{ '%02d'|format(jobs_count) }}</div><div><div class="panel-label">NEW OPPORTUNITIES</div><p>Real companies.<br>Direct application links.</p></div></div></section>
 {% else %}
-<div class="section"><div class="tag measure">OPEN OPPORTUNITY · {{ '%02d'|format(index-1) }}</div>
-<div class="company measure">{{ job.company }}</div>
-<h1 class="title measure" style="font-size:{{ 55 if job.title|length > 60 else 63 if job.title|length > 44 else 76 }}px">{{ job.title }}</h1>
-<div class="row"><div class="key">LOCATION</div><div class="value measure" style="font-size:{{ 31 if job.location|length > 65 else 38 }}px">{{ job.location }}</div></div>
-<div class="row"><div class="key">EXPERIENCE MENTIONED</div><div class="value measure">{{ job.experience }}</div></div>
-{% if job.skills %}<div class="row skills"><div class="key">SKILLS MENTIONED</div><div class="value measure">{{ job.skills|join(' · ') }}</div></div>{% endif %}
-<div class="note measure">Confirm eligibility on the employer's job page.</div></div>
+<section class="section"><span class="tag"><span class="dot">●</span>OPEN OPPORTUNITY · {{ '%02d'|format(index-1) }}</span><div class="company measure" style="font-size:{{ 34 if job.company|length > 40 else 43 }}px">{{ job.company }}</div><h1 class="title measure" style="font-size:{{ 48 if job.title|length > 90 else 55 if job.title|length > 60 else 65 if job.title|length > 44 else 76 }}px">{{ job.title }}</h1><div class="details"><div class="detail"><div class="key">LOCATION</div><div class="value measure" style="font-size:{{ 28 if job.location|length > 65 else 34 }}px">{{ job.location }}</div></div><div class="detail"><div class="key">EXPERIENCE MENTIONED</div><div class="value measure">{{ job.experience }}</div></div>{% if job.skills %}<div class="detail skills"><div class="key">SKILLS MENTIONED</div><div class="value measure">{{ job.skills|join(' · ') }}</div></div>{% endif %}</div><p class="note">Confirm eligibility on the employer's job page.</p></section>
 {% endif %}
-<div class="foot"><span>REAL JOBS. REAL LINKS.</span><span>{{ 'SWIPE →' if index < total else 'LINK IN BIO ↗' }}</span></div>
+<footer class="foot"><div><strong>DISCOVER. APPLY. GROW.</strong><small>Application links in bio</small></div><span class="cta">{{ 'SWIPE →' if index < total else 'LINK IN BIO ↗' }}</span></footer>
 </main></body></html>
