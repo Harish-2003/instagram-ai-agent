@@ -56,5 +56,22 @@
     "media_id": "18130725118852891",
     "job_ids": [],
     "mode": "concepts"
+  },
+  {
+    "date": "2026-12-07",
+    "topic": "India tech jobs 2026-12-07",
+    "media_id": "17932818300182201",
+    "job_ids": [
+      "5b54fa520a38cfa9",
+      "a9fca90e9aca4cf0",
+      "4cccf413f12329e7",
+      "d96cd4a9f5c69b83",
+      "3cfc33d3caed8cf2",
+      "a24113e0ef107623",
+      "703114d52ee718f6",
+      "358f0ada61a020a5",
+      "114bebc41429560b"
+    ],
+    "mode": "jobs"
   }
 ]
