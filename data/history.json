@@ -49,5 +49,12 @@
       "db12fb4ea0d38e88"
     ],
     "mode": "jobs"
+  },
+  {
+    "date": "2026-12-07",
+    "topic": "Docker images and containers",
+    "media_id": "18130725118852891",
+    "job_ids": [],
+    "mode": "concepts"
   }
 ]
