@@ -60,3 +60,11 @@ class JobFeedTests(unittest.TestCase):
             for file in files:
                 with Image.open(file) as img:
                     self.assertEqual(img.size, (1080,1350))
+
+    def test_directory_accepts_small_feed_and_expires_old_jobs(self):
+        now = datetime.now(timezone.utc)
+        jobs = example_jobs()[:2]
+        jobs[0]["first_seen"] = (now - timedelta(days=7)).isoformat()
+        jobs[1]["first_seen"] = (now - timedelta(days=6)).isoformat()
+        feed = {"source": "AI-Job-Hunter", "generated_at": now.isoformat(), "jobs": jobs}
+        self.assertEqual([j["id"] for j in validate_feed(feed, now, require_carousel=False)], ["job1"])

@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 DEFAULT_FEED = "https://raw.githubusercontent.com/Harish-2003/AI-Job-Hunter/main/data/instagram_jobs.json"
 
-def validate_feed(payload: dict, now: datetime | None = None) -> list[dict]:
+def validate_feed(payload: dict, now: datetime | None = None, require_carousel: bool = True) -> list[dict]:
     now = now or datetime.now(timezone.utc)
     if payload.get("source") != "AI-Job-Hunter":
         raise ValueError("Unexpected job feed source")
@@ -24,6 +24,13 @@ def validate_feed(payload: dict, now: datetime | None = None) -> list[dict]:
     for item in items:
         if not isinstance(item, dict):
             continue
+        first = item.get("first_seen")
+        if first:
+            try:
+                if now - datetime.fromisoformat(first) >= timedelta(days=7):
+                    continue
+            except (ValueError, TypeError):
+                continue
         url = str(item.get("url", ""))
         parsed = urlparse(url)
         if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
@@ -42,7 +49,7 @@ def validate_feed(payload: dict, now: datetime | None = None) -> list[dict]:
             "skills": [str(s)[:35] for s in item.get("skills", [])[:4]]
                       if isinstance(item.get("skills", []), list) else [],
         })
-    if len(selected) < 9:
+    if require_carousel and len(selected) < 9:
         raise RuntimeError("Fewer than 9 verified opportunities; not publishing stale or invented jobs")
     return selected
 
@@ -52,7 +59,7 @@ def load_jobs_feed() -> dict:
         raise ValueError("Unexpected job feed URL")
     result = requests.get(url, timeout=25, headers={"Cache-Control": "no-cache"})
     result.raise_for_status()
-    return {"jobs": validate_feed(result.json())}
+    return {"jobs": validate_feed(result.json(), require_carousel=False)}
 
 def render_job_carousel(jobs: list[dict], destination: Path, now: datetime) -> list[Path]:
     from PIL import Image
@@ -113,4 +120,5 @@ def create_job_directory(site_root: Path, jobs: list[dict], now: datetime) -> No
             f'<p>Collected {html.escape(now.strftime("%d %b %Y"))} from public employer listings. '
             'Check current availability and eligibility on the employer site.</p>'
             f'<div class="grid">{"".join(cards)}</div></main></body></html>')
+    site_root.mkdir(parents=True, exist_ok=True)
     (site_root / "index.html").write_text(page, encoding="utf-8")

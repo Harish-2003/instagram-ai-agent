@@ -96,6 +96,9 @@ def main() -> int:
     if len(manifests) != 1:
         raise RuntimeError("Expected one post manifest")
     payload = json.loads(manifests[0].read_text(encoding="utf-8"))
+    if payload.get("skip_publish"):
+        print("Directory-only run; no Instagram publication")
+        return 0
     if payload["is_demo"]:
         raise RuntimeError("Refusing to publish demo content")
     path = Path("data/history.json")

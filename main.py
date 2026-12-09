@@ -32,7 +32,13 @@ def main() -> int:
         posted_ids = {job_id for entry in past for job_id in entry.get("job_ids", [])}
         fresh_jobs = [job for job in feed["jobs"] if job["id"] not in posted_ids]
         if len(fresh_jobs) < 9:
-            raise RuntimeError("Fewer than 9 unposted active jobs; skip rather than repeat older roles")
+            create_job_directory(Path("site"), feed["jobs"], now)
+            Path("site/.nojekyll").touch()
+            dest = Path(args.output) / "post-directory-only"
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / "post.json").write_text(json.dumps({"skip_publish": True}), encoding="utf-8")
+            print("Directory refreshed; fewer than nine unposted jobs, skipping Instagram")
+            return 0
         slug = f"post-{now:%Y%m%d}-{os.getenv('GITHUB_RUN_ID', now.strftime('%H%M%S'))}"
         dest = Path(args.output) / slug
         files = render_job_carousel(fresh_jobs[:9], dest, now)
