@@ -1,22 +1,41 @@
 """Publish public job listings to LinkedIn; preview by default."""
 import json
 import os
+import re
+import unicodedata
 from pathlib import Path
 import requests
 from insta_agent.job_posts import load_jobs_feed
 
 HISTORY = Path("data/linkedin_history.json")
 
-def select(jobs, seen):
+def company_key(name):
+    name = unicodedata.normalize("NFKC", name).casefold()
+    return re.sub(r"[^\w]+", "", name)
+
+def valid_link(url):
+    try:
+        with requests.get(url, timeout=(5, 10), allow_redirects=True, stream=True,
+                          headers={"User-Agent": "Mozilla/5.0"}) as response:
+            return 200 <= response.status_code < 300 and response.url.startswith("https://")
+    except requests.RequestException:
+        return False
+
+def select(jobs, seen, check_link=valid_link):
     text = "Today's tech job openings | CareerCompass\n\n"
     ids = []
+    companies = set()
     for job in jobs:
-        if job["id"] in seen or job["id"] in ids:
+        company = company_key(job["company"])
+        if job["id"] in seen or job["id"] in ids or company in companies:
             continue
         line = f'{job["title"]} — {job["company"]}\n{job["location"]} | {job["experience"]}\nApply: {job["url"]}\n\n'
         if len(text + line) > 2700:
             continue
+        if not check_link(job['url']):
+            continue
         text += line
+        companies.add(company)
         ids.append(job["id"])
         if len(ids) == 9:
             break
