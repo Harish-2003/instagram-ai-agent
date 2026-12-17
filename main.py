@@ -30,7 +30,17 @@ def main() -> int:
         feed = load_jobs_feed()
         past = load_history(Path(args.history))
         posted_ids = {job_id for entry in past for job_id in entry.get("job_ids", [])}
-        fresh_jobs = [job for job in feed["jobs"] if job["id"] not in posted_ids]
+        from linkedin_publish import company_key, valid_link
+        fresh_jobs = []
+        companies = set()
+        for job in feed["jobs"]:
+            company = company_key(job["company"])
+            if job["id"] in posted_ids or company in companies or not valid_link(job["url"]):
+                continue
+            fresh_jobs.append(job)
+            companies.add(company)
+            if len(fresh_jobs) == 9:
+                break
         if len(fresh_jobs) < 9:
             create_job_directory(Path("site"), feed["jobs"], now)
             Path("site/.nojekyll").touch()
