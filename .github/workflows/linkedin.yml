@@ -1,0 +1,42 @@
+name: LinkedIn job posts
+on:
+  schedule:
+    - cron: '30 3,7,12 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to personal LinkedIn profile
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: linkedin-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Generate or publish LinkedIn post
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          ENABLE_LINKEDIN_PUBLISH: ${{ vars.ENABLE_LINKEDIN_PUBLISH == 'true' && (github.event_name == 'schedule' || inputs.publish == true) && 'true' || 'false' }}
+        run: python linkedin_publish.py
+      - name: Persist LinkedIn history
+        if: always()
+        run: |
+          if [ -f data/linkedin_history.json ] && [ -n "$(git status --porcelain -- data/linkedin_history.json)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data/linkedin_history.json
+            git commit -m 'Record LinkedIn publication [skip ci]'
+            git pull --rebase
+            git push
+          fi
