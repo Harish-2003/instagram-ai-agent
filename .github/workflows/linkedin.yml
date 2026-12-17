@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests -v
       - name: Generate or publish LinkedIn post
         env:
