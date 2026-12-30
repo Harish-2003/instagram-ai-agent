@@ -112,3 +112,17 @@ The automatic schedule remains **08:00 IST once daily**, but manual **Content = 
 ### GitHub Pages deployment retries
 
 The Pages deploy job uploads the already generated website only once, using an artifact name unique to each workflow run attempt. Because GitHub occasionally accepts the deployment and then reports a transient failure, the job retries the Pages deploy operation up to **three times**, waiting 20 seconds after the first failure and 40 seconds after the second. A successful attempt skips later retries. If all three fail, the deploy job fails and the downstream Instagram publish job is **not started**. Publishing is **never enabled automatically** by this retry change. For a safe manual verification, select **Content = jobs** and leave **Publish carousel to Instagram** unchecked.
+
+
+## Daily DSA Reels — same Instagram credentials
+
+The independent [Daily Instagram DSA Reels workflow](.github/workflows/reels.yml) generates up to three animated English DSA reels at **07:00 IST**, with the question-first Blender format, original music, captions, and an offline voice fallback. The renderer and tests live in `dsa_reels/`. These are separate from the existing job-carousel workflows (08:00, 16:00, 22:00 IST).
+
+No additional secrets or variables are needed:
+- `INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID`: the existing repository secrets.
+- `ENABLE_INSTAGRAM_PUBLISH=true`: permits a manual run with **publish_reels** checked.
+- `ENABLE_DAILY_PUBLISH=true`: permits scheduled Reels as well as the existing scheduled carousels.
+
+For a preview, select a topic and leave **publish_reels** unchecked. To publish one test Reel, select a topic and check the checkbox. Leaving the topic blank generates up to three not-yet-completed topics. A preview-only run does not consume topics. The migrated history starts from the four already completed video topics in the original private agent. Publishing history and the original Telegram preview history are independent. The public repository contains the original renderer code, soundtrack and non-secret topic/Instagram container history; credentials remain GitHub Secrets. The original private AI-Video-Agent remains available for existing Telegram previews and does not publish Reels automatically.
+
+The workflow uses official Meta direct MP4 upload, no public video-hosting service. It validates the renderer first and records each Instagram publication checkpoint to avoid duplicate posting. A live publish depends on the existing token being valid and authorized for the professional account. Both types of Instagram workflows share a concurrency group to avoid overlapping publishes and history pushes.
